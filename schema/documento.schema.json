@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["id", "tipo", "titulo", "status"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {"type": "string", "pattern": "^(PR|GLO|CAP|RN|ARQ|CMP|DAD|ADR|LAC)-[0-9]{3}$"},
+    "tipo": {"enum": ["principio", "termo", "capacidade", "regra", "guideline", "componente", "dado", "decisao", "lacuna"]},
+    "titulo": {"type": "string", "minLength": 3},
+    "status": {"enum": ["rascunho", "vigente", "obsoleta"]},
+    "origem": {"enum": ["definida", "proposta"]},
+    "global": {"type": "boolean"},
+    "norma": {"type": "string", "minLength": 5},
+    "verificacao": {"type": "string", "minLength": 5},
+    "arquivo": {"type": "string"},
+    "sinonimos": {"$ref": "#/$defs/textos"},
+    "justificada_por": {"$ref": "#/$defs/ids"},
+    "envolve": {"$ref": "#/$defs/ids"},
+    "regida_por": {"$ref": "#/$defs/ids"},
+    "implementada_em": {"$ref": "#/$defs/ids"},
+    "usa": {"$ref": "#/$defs/ids"},
+    "afeta": {"$ref": "#/$defs/ids"},
+    "bloqueia": {
+      "type": "object",
+      "required": ["acoes", "alvos"],
+      "additionalProperties": false,
+      "properties": {"acoes": {"$ref": "#/$defs/textos"}, "alvos": {"$ref": "#/$defs/textos"}}
+    }
+  },
+  "allOf": [
+    {"if": {"properties": {"tipo": {"const": "regra"}}}, "then": {"required": ["norma", "verificacao", "justificada_por", "origem"]}},
+    {"if": {"properties": {"tipo": {"const": "capacidade"}}}, "then": {"required": ["sinonimos", "regida_por"]}},
+    {"if": {"properties": {"tipo": {"const": "lacuna"}}}, "then": {"required": ["norma", "afeta"]}},
+    {"if": {"properties": {"tipo": {"enum": ["principio", "termo", "guideline", "componente", "dado"]}}}, "then": {"required": ["norma"]}}
+  ],
+  "$defs": {
+    "ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "pattern": "^[A-Z]+-[0-9]{3}$"}},
+    "textos": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+  }
+}
