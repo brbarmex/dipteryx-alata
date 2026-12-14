@@ -1,0 +1,37 @@
+name: release
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+  packages: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements-dev.txt
+      - run: PYTHONPATH=engine pytest -q
+      - id: versao
+        run: |
+          v=$(cat VERSION)
+          echo "v=$v" >> "$GITHUB_OUTPUT"
+          if git rev-parse "v$v" >/dev/null 2>&1; then echo "nova=false"; else echo "nova=true"; fi >> "$GITHUB_OUTPUT"
+      - if: steps.versao.outputs.nova == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - if: steps.versao.outputs.nova == 'true'
+        run: |
+          imagem="ghcr.io/${GITHUB_REPOSITORY,,}:${{ steps.versao.outputs.v }}"
+          docker build -t "$imagem" .
+          docker push "$imagem"
+          git tag "v${{ steps.versao.outputs.v }}"
+          git push origin "v${{ steps.versao.outputs.v }}"

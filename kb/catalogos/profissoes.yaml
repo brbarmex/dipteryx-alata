@@ -1,0 +1,9 @@
+# Limite de cotas por profissão. Mudanças exigem aprovação do Comitê de Conselheiros.
+# Especialidades consomem a vaga da profissão-mãe (RN-009).
+profissoes:
+  - nome: ADVOGADO
+    limite: 100
+    especialidades: [ADVOGADO TRIBUTARISTA]
+  - nome: JORNALISTA
+    limite: 100
+    especialidades: []

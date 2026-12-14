@@ -1,0 +1,26 @@
+name: pr
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements-dev.txt
+      - run: PYTHONPATH=engine python -m kbengine validar
+      - run: PYTHONPATH=engine python -m kbengine indice --conferir
+      - run: PYTHONPATH=engine pytest -q
+      - name: Mudança em kb/ exige nova versão
+        run: |
+          base="origin/${{ github.base_ref }}"
+          if ! git diff --quiet "$base"...HEAD -- kb schema engine; then
+            antiga=$(git show "$base:VERSION" 2>/dev/null || echo "nenhuma")
+            test "$antiga" != "$(cat VERSION)" || { echo "Atualize VERSION e CHANGELOG.md"; exit 1; }
+          fi
+      - run: docker build -t kb:pr .

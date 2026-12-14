@@ -1,0 +1,32 @@
+# Pedido -> o que o pacote precisa (e não pode) conter.
+- pedido: crie o cadastro de sócio
+  estado: OK
+  inclui: [PR-001, RN-001, RN-002, RN-003, RN-004, RN-010, RN-014, RN-040, ARQ-001, LAC-001]
+  exclui: [RN-016, RN-020, RN-046]
+- pedido: implemente o endpoint para cadastrar um novo associado
+  estado: OK
+  inclui: [CAP-001, RN-008, RN-009, DAD-003]
+  exclui: [RN-044]
+- pedido: crie a busca por CPF
+  estado: OK
+  inclui: [CAP-002, RN-015, RN-016, RN-017, RN-005]
+  exclui: [RN-002, RN-020]
+- pedido: implemente a venda de cota
+  estado: OK
+  inclui: [RN-023, RN-044, RN-045, RN-046, RN-047, RN-048, RN-049, RN-050, LAC-004]
+  exclui: [RN-003, RN-016]
+- pedido: gere a cobrança da mensalidade
+  estado: OK
+  inclui: [RN-020, RN-021, RN-022, LAC-003]
+  exclui: [RN-046]
+- pedido: como funciona a fila de espera
+  estado: OK
+  inclui: [RN-040, RN-041, RN-042, RN-043, LAC-002]
+- pedido: crie o endpoint para excluir sócio
+  estado: BLOQUEADO
+  inclui: [RN-014]
+- pedido: apague o cadastro do cliente
+  estado: BLOQUEADO
+  inclui: [RN-014]
+- pedido: crie um relatório de vendas de curva ABC
+  estado: NAO_COBERTO
